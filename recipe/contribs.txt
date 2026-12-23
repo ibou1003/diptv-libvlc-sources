@@ -1,0 +1,15 @@
+# VLC contribs built for DIPTV's libVLC (read by build-libvlc.sh; its hash is the CI cache key).
+#
+# Needed by the 68 shipped plugins (desktop/vlc/plugins-allowed.txt); make adds their dependencies:
+#   avcodec, swscale, d3d11va, dxva2 -> ffmpeg (+ zlib, gsm, openjpeg); https, gnutls -> gnutls (+ nettle, gmp);
+#   adaptive (HLS AES-128) -> gcrypt (+ gpg-error); dav1d, opus, mpg123 -> same names; speex_resampler -> speexdsp,
+#   and speex too: VLC's configure only looks for speexdsp when speex is there;
+#   ts -> dvbpsi; mkv -> matroska (+ ebml); ogg, vorbis, flac -> same names; freetype -> freetype2, fribidi,
+#   harfbuzz (+ png); inflate -> zlib; libvlccore -> iconv.
+#
+# --disable-gpl: LGPL mode, which leaves out aribb24, faad2, x264, x265, postproc and every other GPL recipe.
+# --disable-sout: FFmpeg without encoders (no LAME). --disable-disc: no optical discs.
+# --enable-ad-clauses: VLC's FreeType recipe asks for it outside GPL mode, because the FreeType License requires a
+#   credit in the documentation (given in NOTICES.txt). Of the recipes, only freetype2 looks at this flag.
+packages: ffmpeg gnutls gcrypt dav1d opus mpg123 speex speexdsp dvbpsi matroska ogg vorbis flac freetype2 fribidi harfbuzz zlib iconv
+bootstrap: --disable-gpl --enable-ad-clauses --disable-sout --disable-disc --disable-qt --disable-aribb24 --disable-aribb25 --disable-faad2

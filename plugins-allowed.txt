@@ -1,0 +1,93 @@
+# VLC plugins shipped with DIPTV for Windows (W0). Anything not listed here is left out of the bundle.
+# Paths are relative to the "plugins" folder of the official VLC archive. Reasons: docs/WINDOWS_LICENSES.md.
+
+# Network: plain HTTP, HTTPS (HTTP/1.1 and HTTP/2), TLS
+access/libhttp_plugin.dll
+access/libhttps_plugin.dll
+misc/libgnutls_plugin.dll
+
+# Containers: HLS/DASH, MPEG-TS, MP4 (fMP4 segments), Matroska, raw audio segments
+demux/libadaptive_plugin.dll
+demux/libts_plugin.dll
+demux/libmp4_plugin.dll
+demux/libmkv_plugin.dll
+demux/libes_plugin.dll
+
+# Stream buffering
+stream_filter/libcache_block_plugin.dll
+stream_filter/libcache_read_plugin.dll
+stream_filter/libprefetch_plugin.dll
+stream_filter/libinflate_plugin.dll
+stream_filter/libskiptags_plugin.dll
+
+# Packetizers
+packetizer/libpacketizer_av1_plugin.dll
+packetizer/libpacketizer_copy_plugin.dll
+packetizer/libpacketizer_h264_plugin.dll
+packetizer/libpacketizer_hevc_plugin.dll
+packetizer/libpacketizer_mpeg4audio_plugin.dll
+packetizer/libpacketizer_mpeg4video_plugin.dll
+packetizer/libpacketizer_mpegaudio_plugin.dll
+packetizer/libpacketizer_mpegvideo_plugin.dll
+
+# Decoders, software and hardware (D3D11VA, DXVA2)
+codec/libavcodec_plugin.dll
+codec/libd3d11va_plugin.dll
+codec/libdxva2_plugin.dll
+codec/libdav1d_plugin.dll
+codec/libmpg123_plugin.dll
+codec/libopus_plugin.dll
+
+# Video output, GPU filters (deinterlacing included) and pixel format conversion
+d3d11/libdirect3d11_filters_plugin.dll
+d3d9/libdirect3d9_filters_plugin.dll
+video_output/libdirect3d11_plugin.dll
+video_output/libdirect3d9_plugin.dll
+video_output/libdrawable_plugin.dll
+video_output/libwinhibit_plugin.dll
+video_output/libvdummy_plugin.dll
+video_chroma/libchain_plugin.dll
+video_chroma/libi420_10_p010_plugin.dll
+video_chroma/libi420_nv12_plugin.dll
+video_chroma/librv32_plugin.dll
+video_chroma/libswscale_plugin.dll
+
+# Subtitles (W3): text in films and streams (SRT/UTF-8, MP4 text, WebVTT), files added by the user (.srt, .vtt),
+# DVB pictures, closed captions (CEA-608/708), SCTE-27; and the renderer that draws text on the picture.
+# Teletext is left out: VLC decodes it with zvbi, a GPL library.
+codec/libsubsdec_plugin.dll
+codec/libsubstx3g_plugin.dll
+codec/libwebvtt_plugin.dll
+codec/libdvbsub_plugin.dll
+codec/libcc_plugin.dll
+codec/libscte27_plugin.dll
+demux/libsubtitle_plugin.dll
+text_renderer/libfreetype_plugin.dll
+# Drawing subtitles on the picture in software, when the GPU cannot blend them (no GPU, some drivers), and turning
+# DVB subtitle pictures (YUVP) into pictures that can be blended.
+video_filter/libblend_plugin.dll
+video_chroma/libyuvp_plugin.dll
+
+# Audio
+audio_filter/libaudio_format_plugin.dll
+audio_filter/libscaletempo_plugin.dll
+audio_filter/libsimple_channel_mixer_plugin.dll
+audio_filter/libspeex_resampler_plugin.dll
+audio_filter/libtrivial_channel_mixer_plugin.dll
+audio_filter/libugly_resampler_plugin.dll
+audio_mixer/libfloat_mixer_plugin.dll
+audio_mixer/libinteger_mixer_plugin.dll
+audio_output/libadummy_plugin.dll
+audio_output/libdirectsound_plugin.dll
+audio_output/libmmdevice_plugin.dll
+audio_output/libwasapi_plugin.dll
+
+# Local files (W4): music of this computer and downloaded films and episodes are read from the disk; the containers
+# and decoders of music beyond MP3/AAC (WAV, Ogg Vorbis/Opus, FLAC). FAAD stays out: AAC goes through avcodec.
+access/libfilesystem_plugin.dll
+demux/libwav_plugin.dll
+demux/libogg_plugin.dll
+demux/libflacsys_plugin.dll
+packetizer/libpacketizer_flac_plugin.dll
+codec/libflac_plugin.dll
+codec/libvorbis_plugin.dll

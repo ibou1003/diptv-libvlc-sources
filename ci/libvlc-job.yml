@@ -1,0 +1,79 @@
+  # libVLC 3.0.24 for Windows x64 built by us with VLC's contribs in LGPL mode, so that no GPL library (aribb24 in the
+  # TS demuxer, docs/WINDOWS_LICENSES.md §3) ships. Cross-compiled in VideoLAN's own image for the 3.0 branch.
+  # The result is a draft release; desktop/vlc/vlc.properties pins it by SHA-256.
+  libvlc:
+    if: ${{ inputs.mode == 'libvlc' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    permissions:
+      contents: write # draft release only
+    env:
+      # Tag named by VLC 3.0.24's extras/ci/gitlab-ci.yml (VLC_WIN64_IMAGE).
+      VLC_IMAGE: registry.videolan.org/vlc-debian-win64-3.0:20260820114402
+      SOURCE_SHA256: e7cab503d1d7d5849b89d2cf0e1ee60d0ef6d012407791b644b9cfc0cc225fdf
+      OFFICIAL_SHA256: fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # VideoLAN's image, the contribs and VLC fill the runner's disk: the first W7 runs ended with 1 GB left and a
+      # silent linker failure. Tools this job never uses are removed first (about 20 GB).
+      - name: Make room on the disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+
+      - name: Official source archive, checked
+        run: |
+          W="$RUNNER_TEMP/vlcw"
+          echo "W=$W" >> "$GITHUB_ENV"
+          mkdir -p "$W" && cd "$W"
+          curl -fsSLO https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz
+          echo "$SOURCE_SHA256  vlc-3.0.24.tar.xz" | sha256sum -c
+          tar xJf vlc-3.0.24.tar.xz
+          df -h / | tail -1
+
+      # The contribs (about an hour) are kept between runs; the key changes with their list and flags.
+      - name: Restore the contribs built by an earlier run
+        id: contrib
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/vlcw/vlc-3.0.24/contrib/x86_64-w64-mingw32
+          key: libvlc-3.0.24-lgpl-contrib-${{ hashFiles('desktop/vlc/recipe/contribs.txt') }}
+
+      - name: Build libVLC in VideoLAN's image
+        run: |
+          docker pull -q "$VLC_IMAGE"
+          docker run --rm -e VLC_IMAGE -v "$W:/w" -v "$GITHUB_WORKSPACE/desktop/vlc/recipe:/s:ro" --user root "$VLC_IMAGE" \
+            bash /s/build-libvlc.sh /w /w/out
+          sudo chown -R "$(id -u):$(id -g)" "$W"
+
+      - name: Were the contribs finished?
+        id: contribs-done
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f "$W/vlc-3.0.24/contrib/x86_64-w64-mingw32/w7/contrib-info.txt" ]; then echo done=true >> "$GITHUB_OUTPUT"; fi
+
+      - name: Keep the contribs for the next run
+        # Kept even when VLC itself failed, as long as the contribs were finished (their info file exists).
+        if: ${{ !cancelled() && steps.contrib.outputs.cache-hit != 'true' && steps.contribs-done.outputs.done == 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ runner.temp }}/vlcw/vlc-3.0.24/contrib/x86_64-w64-mingw32
+          key: libvlc-3.0.24-lgpl-contrib-${{ hashFiles('desktop/vlc/recipe/contribs.txt') }}
+
+      # Proof 3: VideoLAN's TS demuxer next to ours. aribb24's own messages and tables are in theirs only.
+      - name: Compare the TS demuxer with VideoLAN's
+        run: |
+          cd "$W"
+          curl -fsSLO https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip
+          echo "$OFFICIAL_SHA256  vlc-3.0.24-win64.zip" | sha256sum -c
+          unzip -q -o vlc-3.0.24-win64.zip vlc-3.0.24/plugins/demux/libts_plugin.dll -d official
+          python3 "$GITHUB_WORKSPACE/desktop/vlc/recipe/compare_ts.py" official/vlc-3.0.24/plugins/demux/libts_plugin.dll out/vlc-3.0.24/plugins/demux/libts_plugin.dll | tee -a out/build-info.txt
+
